@@ -1,9 +1,11 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:store_app_clean_arch/features/profile/data/services/profile_services.dart';
+import 'package:store_app_clean_arch/features/profile/presentation/manager/function/change_profile_image_helper.dart';
+
+
 import 'package:store_app_clean_arch/features/profile/presentation/manager/function/profile_logout_helper.dart';
-import 'package:store_app_clean_arch/features/profile/presentation/manager/profile_image_picker.dart';
+
 
 import 'package:store_app_clean_arch/features/profile/presentation/views/widget/build_profile_info.dart';
 
@@ -15,8 +17,12 @@ class ProfileViewBody extends StatefulWidget {
 }
 
 class _ProfileViewBodyState extends State<ProfileViewBody> {
-  final ProfileImagePicker _imagePicker = ProfileImagePicker();
-  final ProfileServices _imageService = ProfileServices();
+ 
+  
+
+  
+final ChangeProfileImageHelper _changeProfileImageHelper =
+    ChangeProfileImageHelper();
 
   String? _photoUrl;
   bool _isUploading = false;
@@ -26,51 +32,38 @@ class _ProfileViewBodyState extends State<ProfileViewBody> {
     super.initState();
     _photoUrl = FirebaseAuth.instance.currentUser?.photoURL;
   }
-
   Future<void> _changeProfileImage() async {
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) return;
-
-    try {
-      final image = await _imagePicker.pickImage();
-
-      if (image == null || !mounted) return;
-
+  await _changeProfileImageHelper.changeProfileImage(
+    context: context,
+    onStart: () {
       setState(() {
         _isUploading = true;
       });
-
-      final imageUrl = await _imageService.uploadProfileImage(
-        image,
-        user.uid,
-      );
-
-      await user.updatePhotoURL(imageUrl);
-      await user.reload();
-
+    },
+    onSuccess: (imageUrl) {
       if (!mounted) return;
 
       setState(() {
         _photoUrl = imageUrl;
-        _isUploading = false;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile picture updated!')),
+        const SnackBar(
+          content: Text('Profile image updated successfully!'),
+        ),
       );
-    } catch (e) {
+    },
+    onFinish: () {
       if (!mounted) return;
 
       setState(() {
         _isUploading = false;
       });
+    },
+  );
+}
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to upload image: $e')),
-      );
-    }
-  }
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +99,7 @@ class _ProfileViewBodyState extends State<ProfileViewBody> {
                 bottom: 0,
                 right: 0,
                 child: GestureDetector(
-                  onTap: _isUploading ? null : _changeProfileImage,
+                 onTap: _isUploading ? null : _changeProfileImage,
                   child: CircleAvatar(
                     radius: 17,
                     backgroundColor: Colors.white,
