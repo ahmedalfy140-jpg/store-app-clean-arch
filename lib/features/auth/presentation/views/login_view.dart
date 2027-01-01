@@ -190,8 +190,7 @@ final TextEditingController passwordController = TextEditingController();
                                       password: password!,
                                     );
                                   }
-                                  emailController.clear();
-                                  passwordController.clear();
+                                 
                                 },
                               );
                             },

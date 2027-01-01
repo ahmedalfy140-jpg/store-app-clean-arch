@@ -28,40 +28,51 @@ class ProductDetailsView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
-              children:[ Container(
-                height: 300,
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+              children: [
+                Container(
+                  height: 300,
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Image.network(
+                    product.image,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.image_not_supported_outlined,
+                        size: 50,
+                      );
+                    },
+                  ),
                 ),
-                child: Image.network(
-                  product.image,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 50,
-                    );
-                  },
+                Positioned(
+                  top: 5,
+                  right: 5,
+
+                  child: BlocBuilder<FavoritesCubit, List<ProductEntity>>(
+                    builder: (context, favorites) {
+                      final isFavorite = favorites.any(
+                        (item) => item.id == product.id,
+                      );
+                      return IconButton(
+                        onPressed: () {
+                          context.read<FavoritesCubit>().toggleFavorite(
+                            product,
+                          );
+                        },
+                        icon: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: isFavorite ? Colors.red : Colors.grey,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              Positioned(
-                top: 5,
-                right: 5,
-                
-                child:BlocBuilder<FavoritesCubit,List<ProductEntity>>(builder: (context,favorites){
-                final isFavorite = favorites.any( 
-                  (item)=>item.id==product.id,
-            
-                );
-                return IconButton(onPressed: (){context.read<FavoritesCubit>().toggleFavorite(product);}, icon: Icon(isFavorite ? Icons.favorite :Icons.favorite_border,color: isFavorite ? Colors.red: Colors.grey,));
-            
-              }) )
-              
-              ]
-                      ),
+              ],
+            ),
             const SizedBox(height: 25),
 
             Text(
